@@ -1,0 +1,53 @@
+.signin-section {
+  min-height: 100vh;
+}
+
+.signin-card {
+  max-width: 420px;
+}
+
+.otp-input {
+  letter-spacing: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.text-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.text-link-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.btn-loading:after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: signin-spinner 0.8s ease infinite;
+}
+
+@keyframes signin-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}

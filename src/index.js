@@ -5,6 +5,8 @@
  */
 
 import Airtable from 'airtable';
+import { getMigrations } from 'better-auth/db/migration';
+import { auth } from './auth.js';
 
 // CORS headers for API responses
 const corsHeaders = {
@@ -298,6 +300,53 @@ async function handleSubmitRequest(request, env) {
 	}
 }
 
+/**
+ * One-time (and idempotent) setup of the better-auth D1 schema.
+ * Protected by MIGRATE_SECRET since D1 cannot be reached by the Better Auth CLI directly.
+ */
+async function handleAuthMigrate(request, env) {
+	if (request.method !== 'POST') {
+		return new Response(
+			JSON.stringify({ success: false, error: 'Method not allowed' }),
+			{ status: 405, headers: { 'Content-Type': 'application/json' } }
+		);
+	}
+
+	if (!env.MIGRATE_SECRET || request.headers.get('x-migrate-secret') !== env.MIGRATE_SECRET) {
+		return new Response(
+			JSON.stringify({ success: false, error: 'Unauthorized' }),
+			{ status: 401, headers: { 'Content-Type': 'application/json' } }
+		);
+	}
+
+	try {
+		const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(auth.options);
+
+		if (toBeCreated.length === 0 && toBeAdded.length === 0) {
+			return new Response(
+				JSON.stringify({ success: true, message: 'No migrations needed' }),
+				{ headers: { 'Content-Type': 'application/json' } }
+			);
+		}
+
+		await runMigrations();
+
+		return new Response(
+			JSON.stringify({
+				success: true,
+				created: toBeCreated.map((t) => t.table),
+				added: toBeAdded.map((t) => t.table),
+			}),
+			{ headers: { 'Content-Type': 'application/json' } }
+		);
+	} catch (error) {
+		return new Response(
+			JSON.stringify({ success: false, error: error.message }),
+			{ status: 500, headers: { 'Content-Type': 'application/json' } }
+		);
+	}
+}
+
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
@@ -310,11 +359,20 @@ export default {
 			});
 		}
 
+		// Better Auth routes (sign-in, session, sign-out, email OTP, etc.)
+		if (url.pathname.startsWith('/api/auth/')) {
+			return auth.handler(request);
+		}
+
+		if (url.pathname === '/api/auth-migrate') {
+			return handleAuthMigrate(request, env);
+		}
+
 		// Handle API routes
 		if (url.pathname === '/api/submit-request') {
 			return handleSubmitRequest(request, env);
 		}
-		
+
 		return env.ASSETS.fetch(request);
 	},
 };
