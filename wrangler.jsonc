@@ -25,6 +25,31 @@
 		}
 	],
 	/**
+	 * D1 Database
+	 * Stores users, sessions, and OTP verification records for better-auth.
+	 * Create with: wrangler d1 create finalize-auth
+	 * Then replace database_id below with the id it prints.
+	 * Docs: https://developers.cloudflare.com/d1/
+	 */
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "finalize-auth",
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID"
+		}
+	],
+	/**
+	 * Email Service send binding
+	 * Used to deliver sign-in OTP codes. Requires the sending domain to be
+	 * onboarded under Compute > Email Service > Email Sending in the dashboard.
+	 * Docs: https://developers.cloudflare.com/email-service/
+	 */
+	"send_email": [
+		{
+			"name": "EMAIL"
+		}
+	],
+	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
 	 */
@@ -42,7 +67,9 @@
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
 	 */
 	"vars": {
-		"AIRTABLE_TABLE_NAME": "Leads"
+		"AIRTABLE_TABLE_NAME": "Leads",
+		"BETTER_AUTH_URL": "https://finalize.dev",
+		"EMAIL_FROM": "noreply@finalize.dev"
 	}
 	/**
 	 * Note: Use secrets to store sensitive data.

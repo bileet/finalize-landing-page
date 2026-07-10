@@ -1,0 +1,23 @@
+# Copy this file to .dev.vars for local development (wrangler dev reads it automatically).
+# In production, set secrets with: wrangler secret put <NAME>
+
+# Required. Generate with: openssl rand -base64 32
+BETTER_AUTH_SECRET=
+
+# Base URL better-auth uses to build links, cookies, and origin checks.
+# Because wrangler.jsonc has a "finalize.dev" custom_domain route, `wrangler dev`
+# simulates that domain and rewrites the request Origin header to match it — so
+# for local dev this must be "http://finalize.dev" (not localhost:8787), or
+# cookie-authenticated requests (e.g. sign-out) will fail origin validation.
+BETTER_AUTH_URL=http://finalize.dev
+
+# Sender address for OTP emails. Must be on a domain onboarded to Cloudflare Email Service.
+EMAIL_FROM=noreply@finalize.dev
+
+# Shared secret required to call POST /api/auth-migrate (one-time DB schema setup).
+MIGRATE_SECRET=
+
+# Existing Airtable estimate-form integration
+AIRTABLE_API_KEY=
+AIRTABLE_BASE_ID=
+AIRTABLE_TABLE_NAME=Leads
